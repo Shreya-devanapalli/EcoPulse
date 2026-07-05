@@ -1,4 +1,5 @@
 from fastapi.middleware.cors import CORSMiddleware
+from app.routes.ai import router as ai_router
 
 from fastapi import FastAPI
 from app.routes.upload import router as upload_router
@@ -34,3 +35,4 @@ def health():
 
 
 app.include_router(upload_router)
+app.include_router(ai_router)

@@ -1,7 +1,11 @@
 import { useState } from "react";
 import api from "../services/api";
 
-export default function UploadSection() {
+export default function UploadSection({
+  setSummary,
+  setChartData,
+  setAiInsights,
+}) {
   const [selectedFile, setSelectedFile] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -21,6 +25,18 @@ export default function UploadSection() {
       const response = await api.post("/upload", formData);
 
       setResult(response.data);
+
+      setSummary(response.data.summary);
+
+      setChartData(response.data.chart_data);
+
+      // Call Gemini
+      const aiResponse = await api.post("/ai-insights", {
+        summary: response.data.summary,
+      });
+
+      setAiInsights(aiResponse.data.insights);
+
     } catch (error) {
       console.error(error);
       alert("Upload failed.");
@@ -30,9 +46,10 @@ export default function UploadSection() {
   };
 
   return (
-    <div className="bg-white rounded-xl shadow p-6 mt-8">
+    <div className="bg-white rounded-xl shadow p-6">
+
       <h2 className="text-xl font-semibold mb-4">
-        Upload Community Data
+        Upload Community Dataset
       </h2>
 
       <input
@@ -43,13 +60,14 @@ export default function UploadSection() {
 
       <button
         onClick={handleUpload}
-        className="ml-4 bg-green-700 text-white px-5 py-2 rounded-lg hover:bg-green-800"
+        className="ml-4 bg-green-700 hover:bg-green-800 text-white px-5 py-2 rounded-lg"
       >
-        {loading ? "Uploading..." : "Upload"}
+        {loading ? "Analyzing..." : "Upload & Analyze"}
       </button>
 
       {result && (
-        <div className="mt-6 bg-green-50 p-4 rounded-lg border">
+        <div className="mt-5 bg-green-50 border rounded-lg p-4">
+
           <h3 className="font-semibold text-green-700">
             Upload Successful ✅
           </h3>
@@ -62,17 +80,9 @@ export default function UploadSection() {
             <strong>Rows:</strong> {result.rows}
           </p>
 
-          <p>
-            <strong>Columns:</strong>
-          </p>
-
-          <ul className="list-disc ml-6">
-            {result.columns.map((col) => (
-              <li key={col}>{col}</li>
-            ))}
-          </ul>
         </div>
       )}
+
     </div>
   );
 }
